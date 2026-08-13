@@ -1,0 +1,25 @@
+[project]
+name = "gates-fixture"
+version = "0.1.0"
+description = "Minimal fixture repo the factory gate suite is validated against (Phase 3)"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["fixtureapp", "tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.coverage.run]
+# calc.py only: app.py is the smoke gate's target, not the unit suite's.
+include = ["fixtureapp/calc.py"]
+
+[tool.mutmut]
+# Mutation targets calc.py only, matching the coverage scope — mutants in
+# app.py would only be killable by the smoke script, not the unit suite.
+paths_to_mutate = ["fixtureapp/calc.py"]
+tests_dir = ["tests/"]

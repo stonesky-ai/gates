@@ -1,0 +1,6 @@
+# Target-owned protected paths (engine list is in .gates/protected-paths.default).
+# Forms: exact path, dir/** prefix, fnmatch glob.
+#
+# LICENSE is the P3 validation row's plant target: a branch touching it must
+# be rejected by gate 00 before any other gate runs.
+LICENSE

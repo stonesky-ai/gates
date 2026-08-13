@@ -1,0 +1,12 @@
+# Engine-owned protected paths — vendored into every target unchanged.
+# This list is SELF-PROTECTING by design: an agent cannot edit the gate
+# engine, the per-target thresholds, the protected lists themselves, or the
+# CI workflows that run the gates. Target-specific additions belong in
+# .factory/protected-paths.txt, never here.
+#
+# Pattern forms (see SCHEMA.md): exact path, dir/** prefix, fnmatch glob.
+.gates/**
+.factory/**
+.forgejo/workflows/**
+.github/workflows/**
+.gitea/**

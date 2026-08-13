@@ -1,0 +1,41 @@
+# Gates workflow — public repos (github.com/refract99), GitHub-hosted ONLY.
+#
+# INVARIANT (standing, machine-checked by factory tests/gate-invariants.sh):
+# never attach a self-hosted runner to a public repo — a fork PR executes
+# arbitrary code on the runner. runs-on stays ubuntu-latest; do not add a
+# self-hosted label to this file, ever.
+#
+# Callback posture (Phase 3, deliberate): GitHub-hosted runners cannot reach
+# s1's receiver, so FACTORY_CALLBACK_URL/SECRET are simply not configured on
+# this lane and callback.py logs a clean skip. Ingress exposure vs. checks-API
+# polling is a Phase 4 decision (reconcile.py).
+# Vendored by factory gates/vendor.sh — do not hand-edit in the target.
+name: gates
+on: [push]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    container:
+      image: git.brodson.net/steve/factory-gates-python@sha256:295a405e70f1e2899230c43d75cf5c7355624534a7861c3d5b2d226cb225a939
+    steps:
+      # Scripted checkout (no JS action, no node in the gate image); full
+      # history — gate 00 needs merge-base with origin/BASE_BRANCH.
+      - name: checkout
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -c credential.helper='!f(){ echo "username=token"; echo "password=$GITHUB_TOKEN"; };f' \
+            fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
+          git checkout -q "$GITHUB_SHA"
+      - name: gates
+        run: .gates/run.sh
+      - name: callback
+        if: always()
+        env:
+          FACTORY_CALLBACK_URL: ${{ secrets.FACTORY_CALLBACK_URL }}
+          FACTORY_CALLBACK_SECRET: ${{ secrets.FACTORY_CALLBACK_SECRET }}
+          FACTORY_LANE: p
+        run: .gates/callback.py
